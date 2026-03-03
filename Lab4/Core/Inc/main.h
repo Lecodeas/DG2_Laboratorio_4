@@ -84,12 +84,26 @@ void Error_Handler(void);
 #define P2L3_GPIO_Port GPIOA
 #define P2L4_Pin GPIO_PIN_7
 #define P2L4_GPIO_Port GPIOA
+#define D7SEG_Pin GPIO_PIN_0
+#define D7SEG_GPIO_Port GPIOB
+#define A7SEG_Pin GPIO_PIN_1
+#define A7SEG_GPIO_Port GPIOB
+#define F7SEG_Pin GPIO_PIN_2
+#define F7SEG_GPIO_Port GPIOB
 #define TMS_Pin GPIO_PIN_13
 #define TMS_GPIO_Port GPIOA
 #define TCK_Pin GPIO_PIN_14
 #define TCK_GPIO_Port GPIOA
-#define SWO_Pin GPIO_PIN_3
-#define SWO_GPIO_Port GPIOB
+#define DP7SEG_Pin GPIO_PIN_3
+#define DP7SEG_GPIO_Port GPIOB
+#define B7SEG_Pin GPIO_PIN_4
+#define B7SEG_GPIO_Port GPIOB
+#define C7SEG_Pin GPIO_PIN_5
+#define C7SEG_GPIO_Port GPIOB
+#define G7SEG_Pin GPIO_PIN_6
+#define G7SEG_GPIO_Port GPIOB
+#define E7SEG_Pin GPIO_PIN_7
+#define E7SEG_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

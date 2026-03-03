@@ -28,6 +28,7 @@
 /* USER CODE BEGIN PTD */
 typedef enum{
 	PRE_JUEGO,
+	CONTEO,
 	EN_JUEGO,
 	FINALIZADO
 }Estados;
@@ -35,7 +36,8 @@ typedef enum{
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#define J1 1
+#define J2 2
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -57,6 +59,22 @@ uint8_t P2_Score = 0;
 
 Estados Estado = PRE_JUEGO;
 uint8_t Ganador = 2;
+uint8_t Conteo = 0;
+
+
+const uint8_t tabla_display7seg[10] = // LOOKUP TABLE PARA 7Segmentos
+{
+    0xED, // 0
+    0x0C, // 1
+    0xCB, // 2
+    0x2E, // 3
+    0x2E, // 4
+    0xE6, // 5
+    0xE7, // 6
+    0x4C, // 7
+    0xEF, // 8
+    0xEE  // 9
+};
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -65,6 +83,7 @@ static void MX_GPIO_Init(void);
 /* USER CODE BEGIN PFP */
 void WriteDecada(uint8_t valor, uint16_t pin0);
 void RefreshPort(uint8_t scoreP1, uint8_t scoreP2);
+void RefreshLCD(uint8_t numconteo);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -111,10 +130,12 @@ int main(void)
   {
 	  switch (Estado){
 	  case PRE_JUEGO:
+
 		  if (BTN1_Flag){
-			  Estado = EN_JUEGO;
+			  Estado = CONTEO;
 			  P1_Score = 0;
 			  P2_Score = 0;
+			  Conteo = 5;
 			  BTN1_Flag = 0;
 		  }
 		  if (BTN2_Flag){
@@ -124,7 +145,30 @@ int main(void)
 			  BTN3_Flag = 0;
 		  }
 		  break;
+
+	  case CONTEO:
+
+		  if (BTN1_Flag){
+			  BTN1_Flag = 0;
+		  }
+		  if (BTN2_Flag){
+			  BTN2_Flag = 0;
+		  }
+		  if (BTN3_Flag){
+			  BTN3_Flag = 0;
+		  }
+
+		  RefreshLCD(Conteo);
+		  if (Conteo != 0){
+			  Conteo -= 1;
+		  }else{
+			  Estado = EN_JUEGO;
+		  }
+		  HAL_delay(1000);
+		  break;
+
 	  case EN_JUEGO:
+
 		  if (BTN1_Flag){
 			  BTN1_Flag = 0;
 			  break;
@@ -137,16 +181,25 @@ int main(void)
 			  P2_Score += 1;
 			  BTN3_Flag = 0;
 		  }
+
+		  // J1 tiene prioridad si los dos conteos son iguales (Oof)
 		  if(P1_Score == 4){
 			  Estado = FINALIZADO;
-			  Ganador = 0; //0 es P1
+			  Ganador = J1;
 		  }else if (P2_Score ==4){
 			  Estado = FINALIZADO;
-			  Ganador = 1; //1 es P2
+			  Ganador = J2;
 		  }
+
 		  RefreshPort(P1_Score, P2_Score);
 		  break;
+
 	  case FINALIZADO:
+		  if (Ganador == J1){
+			  RefreshLCD(J1);
+		  }else{
+			  RefreshLCD(J2);
+		  }
 		  HAL_Delay(500);
 		  Estado = PRE_JUEGO;
 		  if (BTN1_Flag){
@@ -238,6 +291,10 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(GPIOA, P1L1_Pin|P1L2_Pin|P1L3_Pin|P1L4_Pin
                           |P2L1_Pin|P2L2_Pin|P2L3_Pin|P2L4_Pin, GPIO_PIN_RESET);
 
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOB, D7SEG_Pin|A7SEG_Pin|F7SEG_Pin|DP7SEG_Pin
+                          |B7SEG_Pin|C7SEG_Pin|G7SEG_Pin|E7SEG_Pin, GPIO_PIN_RESET);
+
   /*Configure GPIO pin : B1_Pin */
   GPIO_InitStruct.Pin = B1_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
@@ -258,6 +315,15 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : D7SEG_Pin A7SEG_Pin F7SEG_Pin DP7SEG_Pin
+                           B7SEG_Pin C7SEG_Pin G7SEG_Pin E7SEG_Pin */
+  GPIO_InitStruct.Pin = D7SEG_Pin|A7SEG_Pin|F7SEG_Pin|DP7SEG_Pin
+                          |B7SEG_Pin|C7SEG_Pin|G7SEG_Pin|E7SEG_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /* EXTI interrupt init*/
   HAL_NVIC_SetPriority(EXTI0_IRQn, 0, 0);
@@ -290,24 +356,34 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
 void WriteDecada(uint8_t valor, uint16_t pin0){
     uint8_t decada = 0;
 
-    if(valor >= 1 && valor <= 4)
-    {
+    if(valor >= 1 && valor <= 3){
     	decada = 1 << (valor - 1);
+    }
+    else if (valor = 4){
+    	decada = 0x0F;
     }
     else
     {
     	decada = 0;   // caso 0 u otro valor
     }
 
-    HAL_GPIO_WritePin(GPIOA, pin0,     (decada >> 0) & 1);
-    HAL_GPIO_WritePin(GPIOA, pin0<<1,  (decada >> 1) & 1);
-    HAL_GPIO_WritePin(GPIOA, pin0<<2,  (decada >> 2) & 1);
-    HAL_GPIO_WritePin(GPIOA, pin0<<3,  (decada >> 3) & 1);
+    HAL_GPIO_WritePin(GPIOA, pin0, (decada >> 0) & 1);
+    HAL_GPIO_WritePin(GPIOA, pin0<<1, (decada >> 1) & 1);
+    HAL_GPIO_WritePin(GPIOA, pin0<<2, (decada >> 2) & 1);
+    HAL_GPIO_WritePin(GPIOA, pin0<<3, (decada >> 3) & 1);
 }
 
 void RefreshPort(uint8_t scoreP1, uint8_t scoreP2){
     WriteDecada(scoreP1, P1L1_Pin);  // PA0 a PA3
     WriteDecada(scoreP2, P2L1_Pin);  // PA4 a PA7
+}
+
+void RefreshLCD(uint8_t numconteo){
+	uint8_t numero = tabla_display7seg[numconteo];
+
+	for(uint8_t i = 0; i < 8; i++){
+		HAL_GPIO_WritePin(GPIOB, (1 << i), (numero & (1 << i)) ? GPIO_PIN_SET : GPIO_PIN_RESET); // Si el valor en cada posición es 1 entonces se hace Set
+	}
 }
 /* USER CODE END 4 */
 
