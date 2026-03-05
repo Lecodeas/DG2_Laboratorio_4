@@ -64,16 +64,16 @@ uint8_t Conteo = 0;
 
 const uint8_t tabla_display7seg[10] = // LOOKUP TABLE PARA 7Segmentos
 {
-    0xED, // 0
-    0x0C, // 1
-    0xCB, // 2
-    0x2E, // 3
-    0x2E, // 4
-    0xE6, // 5
+    0xB7, // 0
+    0x30, // 1
+    0xD3, // 2
+    0x73, // 3
+    0x74, // 4
+    0x67, // 5
     0xE7, // 6
-    0x4C, // 7
-    0xEF, // 8
-    0xEE  // 9
+    0x32, // 7
+    0xF7, // 8
+    0x77  // 9
 };
 /* USER CODE END PV */
 
@@ -121,22 +121,39 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
-
+  RefreshLCD(0);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+//	  HAL_GPIO_TogglePin(GPIOB, D7SEG_Pin);
+//	  HAL_Delay(500);
+//	  HAL_GPIO_TogglePin(GPIOB, A7SEG_Pin);
+//	  HAL_Delay(500);
+//	  HAL_GPIO_TogglePin(GPIOB, F7SEG_Pin);
+//	  HAL_Delay(500);
+//	  HAL_GPIO_TogglePin(GPIOB, DP7SEG_Pin);
+//	  HAL_Delay(500);
+//	  HAL_GPIO_TogglePin(GPIOB, B7SEG_Pin);
+//	  HAL_Delay(500);
+//	  HAL_GPIO_TogglePin(GPIOB, C7SEG_Pin);
+//	  HAL_Delay(500);
+//	  HAL_GPIO_TogglePin(GPIOB, G7SEG_Pin);
+//	  HAL_Delay(500);
+//	  HAL_GPIO_TogglePin(GPIOB, E7SEG_Pin);
+//	  HAL_Delay(500);
 	  switch (Estado){
 	  case PRE_JUEGO:
 
 		  if (BTN1_Flag){
-			  Estado = CONTEO;
 			  P1_Score = 0;
 			  P2_Score = 0;
+			  RefreshPort(P1_Score, P2_Score);
 			  Conteo = 5;
 			  BTN1_Flag = 0;
+			  Estado = CONTEO;
 		  }
 		  if (BTN2_Flag){
 			  BTN2_Flag = 0;
@@ -164,7 +181,7 @@ int main(void)
 		  }else{
 			  Estado = EN_JUEGO;
 		  }
-		  HAL_delay(1000);
+		  HAL_Delay(1000);
 		  break;
 
 	  case EN_JUEGO:
@@ -359,7 +376,7 @@ void WriteDecada(uint8_t valor, uint16_t pin0){
     if(valor >= 1 && valor <= 3){
     	decada = 1 << (valor - 1);
     }
-    else if (valor = 4){
+    else if (valor == 4){
     	decada = 0x0F;
     }
     else

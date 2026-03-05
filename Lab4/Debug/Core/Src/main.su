@@ -1,6 +1,8 @@
-../Core/Src/main.c:78:5:main	8	static
-../Core/Src/main.c:175:6:SystemClock_Config	88	static
-../Core/Src/main.c:223:13:MX_GPIO_Init	48	static
-../Core/Src/main.c:277:6:HAL_GPIO_EXTI_Callback	16	static
-../Core/Src/main.c:289:6:RefreshPort	16	static
-../Core/Src/main.c:361:6:Error_Handler	4	static,ignoring_inline_asm
+../Core/Src/main.c:98:5:main	8	static
+../Core/Src/main.c:246:6:SystemClock_Config	88	static
+../Core/Src/main.c:294:13:MX_GPIO_Init	48	static
+../Core/Src/main.c:361:6:HAL_GPIO_EXTI_Callback	16	static
+../Core/Src/main.c:373:6:WriteDecada	24	static
+../Core/Src/main.c:393:6:RefreshPort	16	static
+../Core/Src/main.c:398:6:RefreshLCD	24	static
+../Core/Src/main.c:411:6:Error_Handler	4	static,ignoring_inline_asm
